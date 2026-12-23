@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Oemah Lawas — Order &amp; Delivery</title>
+  <style>
+    :root {
+      --bg-dark: #140f0c;
+      --card-bg: #1f1712;
+      --border: #3a2b22;
+      --gold: #d9a76a;
+      --cream: #f4ece1;
+      --muted: #b8a796;
+      --wa: #25D366;
+      --danger: #e06c6c;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg-dark);
+      color: var(--cream);
+      line-height: 1.5;
+      padding-bottom: 110px;
+    }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(20, 15, 12, 0.94); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border); padding: 12px 16px;
+    }
+    .header-inner {
+      max-width: 960px; margin: auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand img {
+      width: 44px; height: 44px; border-radius: 50%; object-fit: cover;
+      background: #000; border: 1.5px solid var(--gold);
+    }
+    .brand h1 { font-family: Georgia, serif; font-size: 20px; line-height: 1.1; }
+    .brand p { font-size: 11px; color: var(--gold); }
+    .badge-jam {
+      font-size: 11px; background: #2a1f18; border: 1px solid var(--border);
+      padding: 6px 10px; border-radius: 999px; white-space: nowrap;
+    }
+    .container { max-width: 960px; margin: auto; padding: 16px; }
+    .hero {
+      position: relative; border-radius: 16px; overflow: hidden;
+      border: 1px solid var(--border); background: var(--card-bg); margin-bottom: 14px;
+    }
+    .hero img { width: 100%; aspect-ratio: 16 / 9; max-height: 340px; object-fit: cover; display: block; }
+    .hero-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(20,15,12,0.92), rgba(20,15,12,0.18) 60%);
+      display: flex; flex-direction: column; justify-content: flex-end; padding: 18px;
+    }
+    .hero-overlay h2 { font-family: Georgia, serif; font-size: 24px; color: #fff; }
+    .hero-overlay p { font-size: 13px; color: #e6d8c7; margin-top: 2px; }
+    .info-bar {
+      background: #221913; border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 14px; font-size: 12px; color: var(--muted); margin-bottom: 16px;
+    }
+    .info-bar strong { color: var(--gold); }
+    .tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 14px; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      background: var(--card-bg); color: var(--cream); border: 1px solid var(--border);
+      padding: 7px 14px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      cursor: pointer; white-space: nowrap;
+    }
+    .tab-btn.active { background: var(--gold); color: var(--bg-dark); border-color: var(--gold); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+    .card {
+      background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px;
+      overflow: hidden; display: flex; flex-direction: column;
+    }
+    .card img { width: 100%; height: 145px; object-fit: cover; display: block; background: #120d0a; }
+    .card-body { padding: 12px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+    .item-name { font-weight: 700; font-size: 15px; }
+    .item-sub { font-size: 12px; color: var(--muted); }
+    .item-price { font-size: 14px; font-weight: 700; color: var(--gold); margin-top: 2px; }
+    .btn {
+      background: #2a1f18; color: var(--cream); border: 1px solid var(--gold);
+      padding: 8px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .btn:hover { background: var(--gold); color: var(--bg-dark); }
+    .card-qty-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 4px;
+      background: #2a1f18; border: 1px solid var(--gold); border-radius: 8px; padding: 4px 6px;
+    }
+    .card-qty-row button {
+      background: var(--gold); color: var(--bg-dark); border: none;
+      width: 24px; height: 24px; border-radius: 6px; font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .card-qty-row .btn-del-card {
+      background: transparent; color: var(--danger); border: 1px solid rgba(224, 108, 108, 0.45);
+    }
+    .card-qty-row span { font-size: 12px; font-weight: 700; white-space: nowrap; }
+    .cart-bar {
+      position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
+      width: calc(100% - 24px); max-width: 920px; z-index: 30;
+      background: #251a13; border: 1px solid var(--gold); border-radius: 14px;
+      padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.55);
+    }
+    .cart-bar.hidden { display: none; }
+    .btn-wa {
+      background: var(--wa); color: #0d1f14; border: none; padding: 10px 16px;
+      border-radius: 10px; font-weight: 700; font-size: 13px; cursor: pointer; white-space: nowrap;
+    }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 40;
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.hidden { display: none; }
+    .modal {
+      width: 100%; max-width: 460px; background: var(--card-bg); border: 1px solid var(--border);
+      border-radius: 16px; padding: 18px; max-height: 90vh; overflow-y: auto;
+    }
+    .modal h3 { font-family: Georgia, serif; font-size: 20px; color: var(--gold); margin-bottom: 10px; }
+    .field { margin-bottom: 11px; }
+    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .field input, .field select {
+      width: 100%; padding: 9px 11px; border-radius: 8px;
+      background: var(--bg-dark); color: var(--cream); border: 1px solid var(--border);
+      font-family: inherit; font-size: 13px;
+    }
+    .cart-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px;
+    }
+    .ongkir-note {
+      font-size: 12px; color: #f0d7b5; margin-top: 10px;
+      background: rgba(217, 167, 106, 0.12); padding: 10px 12px; border-radius: 10px;
+      border: 1px solid rgba(217, 167, 106, 0.35);
+      line-height: 1.45;
+    }
+    .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; }
+    .btn-secondary {
+      background: transparent; color: var(--muted); border: 1px solid var(--border);
+      padding: 9px 14px; border-radius: 8px; cursor: pointer; font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <img src="images/logo.jpeg" alt="Logo Oemah Lawas" />
+        <div>
+          <h1>Oemah Lawas</h1>
+          <p>Coffee &amp; Nostalgia · Order Delivery</p>
+        </div>
+      </div>
+      <div class="badge-jam">16.30 – 00.00 WIB</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <img src="images/hero-oemah-lawas.webp" onerror="this.onerror=null;this.src='images/logo.jpeg';" alt="Suasana Kedai Oemah Lawas" />
+      <div class="hero-overlay">
+        <h2>Pesan dari Rumah</h2>
+        <p>Pilih menu favoritmu, lalu pesanan langsung terkirim ke WhatsApp kami.</p>
+      </div>
+    </section>
+
+    <div class="info-bar">
+      <strong>Info Delivery:</strong> Buka setiap hari 16.30 – 00.00 WIB. Setelah kirim pesanan ke WA <strong>08557912311</strong>, silakan <strong>shareloc</strong> lokasi pengiriman dan lakukan <strong>pembayaran bersama admin di WhatsApp</strong>.
+    </div>
+
+    <div id="tabs" class="tabs"></div>
+    <div id="menuGrid" class="grid"></div>
+  </main>
+
+  <div id="cartBar" class="cart-bar hidden">
+    <div>
+      <div id="cartCount" style="font-size:12px;color:var(--gold);font-weight:700;">0 item</div>
+      <div id="cartTotal" style="font-size:16px;font-weight:700;">Rp 0</div>
+    </div>
+    <button class="btn-wa" onclick="openCartModal()">Lihat Keranjang &amp; Checkout</button>
+  </div>
+
+  <!-- Modal Pilihan Menu -->
+  <div id="itemModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <h3 id="itemModalTitle">Detail Menu</h3>
+      <div class="field">
+        <label>Varian / Penyajian</label>
+        <select id="itemVariant"></select>
+      </div>
+      <div id="kuahField" class="field" style="display:none;">
+        <label>Pilihan Kuah Ramen</label>
+        <select id="itemKuah"></select>
+      </div>
+      <div id="sausField" class="field" style="display:none;">
+        <label>Pilihan Saus / Sambal</label>
+        <select id="itemSaus"></select>
+      </div>
+      <div class="field">
+        <label>Jumlah</label>
+        <input id="itemQty" type="number" min="1" value="1" />
+      </div>
+      <div class="field">
+        <label>Catatan (opsional)</label>
+        <input id="itemNote" type="text" placeholder="Contoh: less sugar, pisah kuah / es" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="closeModal('itemModal')">Batal</button>
+        <button class="btn" onclick="addItemToCart()">Tambah ke Keranjang</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Checkout Delivery -->
+  <div id="cartModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <h3>Checkout Delivery</h3>
+      <div class="field">
+        <label>Nama Pemesan <span style="color:#ff7b7b;">*</span></label>
+        <input id="custName" type="text" placeholder="Wajib isi nama Anda" required />
+      </div>
+      <div class="field">
+        <label>Metode Pembayaran <span style="color:#ff7b7b;">*</span></label>
+        <select id="payMethod" required>
+          <option value="" selected disabled>-- Pilih metode pembayaran --</option>
+          <option value="Cash">Cash</option>
+          <option value="QRIS">QRIS</option>
+        </select>
+      </div>
+
+      <div id="cartList"></div>
+
+      <div style="display:flex;justify-content:space-between;margin-top:12px;font-weight:700;color:var(--gold);">
+        <span>Subtotal Menu</span>
+        <span id="cartModalTotal">Rp 0</span>
+      </div>
+
+      <div class="ongkir-note">
+        <strong>Catatan Penting:</strong><br />
+        • Setelah pesan terkirim, silakan langsung <strong>Shareloc</strong> lokasi Anda di WhatsApp.<br />
+        • Total belum termasuk ongkir &amp; <strong>pembayaran akan dikonfirmasi bersama admin di WhatsApp</strong>.
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="closeModal('cartModal')">Tutup</button>
+        <button class="btn-wa" onclick="sendWhatsApp()">Kirim ke WhatsApp</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const WA_NUMBER = '628557912311';
+
+    // Kontrol stok terpusat (ubah available menjadi false jika habis)
+    const OPTIONS_MASTER = {
+      kuahRamen: [
+        { label: 'Creamy', available: true },
+        { label: 'Shoyu', available: true },
+        { label: 'Spicy', available: true }
+      ],
+      saus: [
+        { label: 'Sambal Matah', available: true },
+        { label: 'Saus Tiram', available: true },
+        { label: 'Teriyaki', available: true }
+      ]
+    };
+
+    const MENU = [
+      // Ramen
+      { id: 'ramen-ori', cat: 'Ramen', name: 'Ramen Ori', price: 20000, img: 'images/ramen ori.webp', variants: ['Original'], isRamen: true },
+      { id: 'ramen-katsu', cat: 'Ramen', name: 'Ramen Katsu', price: 25000, img: 'images/ramen katsu.webp', variants: ['Chicken Katsu'], isRamen: true },
+
+      // Kopi Susu Series
+      { id: 'kopsus-ori', cat: 'Kopi Susu', name: 'Kopi Susu Original', price: 17000, img: 'images/kopsus ori.webp', variants: ['Ice', 'Hot'] },
+      { id: 'kopsus-raspberry', cat: 'Kopi Susu', name: 'Kopi Susu Raspberry', price: 22000, img: 'images/kopsus raspberry.jpeg', variants: ['Ice', 'Hot'] },
+      { id: 'kopsus-caramel', cat: 'Kopi Susu', name: 'Kopi Susu Caramel', price: 22000, img: 'images/kopsus caramel.jpeg', variants: ['Ice', 'Hot'] },
+      { id: 'kopsus-butterscotch', cat: 'Kopi Susu', name: 'Kopi Susu Butterscotch', price: 22000, img: 'images/kopsus butterscotch.jpeg', variants: ['Ice', 'Hot'] },
+      { id: 'kopsus-pistachio', cat: 'Kopi Susu', name: 'Kopi Susu Pistachio', price: 22000, img: 'images/kopsus pistachio.jpeg', variants: ['Ice', 'Hot'] },
+      { id: 'kopsus-hazelnut', cat: 'Kopi Susu', name: 'Kopi Susu Hazelnut', price: 22000, img: 'images/kopsus hazelnut.jpeg', variants: ['Ice', 'Hot'] },
+      { id: 'kopsus-250', cat: 'Kopi Susu', name: 'Kopi Susu Botol 250ml', price: 20000, img: 'images/250ml.webp', variants: ['Chilled'] },
+      { id: 'kopsus-500', cat: 'Kopi Susu', name: 'Kopi Susu Botol 500ml', price: 40000, img: 'images/500ml.webp', variants: ['Chilled'] },
+      { id: 'kopsus-1000', cat: 'Kopi Susu', name: 'Kopi Susu Botol 1000ml', price: 75000, img: 'images/1000ml.webp', variants: ['Chilled'] },
+
+      // Manual Brew & Espresso (Dirty Latte tidak tersedia untuk delivery)
+      { id: 'v60', cat: 'Kopi', name: 'V60', price: 17000, img: 'images/v60.webp', variants: ['Hot'] },
+      { id: 'japanese-ice', cat: 'Kopi', name: 'Japanese Ice', price: 17000, img: 'images/japanese.webp', variants: ['Ice'] },
+      { id: 'vietnam-drip', cat: 'Kopi', name: 'Vietnam Drip', price: 17000, img: 'images/vietnam drip.webp', variants: ['Ice (15K)', 'Hot (12K)'] },
+      { id: 'tubruk', cat: 'Kopi', name: 'Kopi Tubruk', price: 10000, img: 'images/tubruk.webp', variants: ['Hot'] },
+      { id: 'americano', cat: 'Kopi', name: 'Americano', price: 17000, img: 'images/americano.webp', variants: ['Ice (15K)', 'Hot (12K)'] },
+      { id: 'latte', cat: 'Kopi', name: 'Latte', price: 17000, img: 'images/latte.webp', variants: ['Ice', 'Hot'] },
+      { id: 'cappuccino', cat: 'Kopi', name: 'Cappuccino', price: 17000, img: 'images/cappuccino.webp', variants: ['Ice', 'Hot'] },
+
+      // Milk Based
+      { id: 'milk-matcha', cat: 'Milk Based', name: 'Matcha', price: 15000, img: 'images/matcha.jpeg', variants: ['Ice (13K)', 'Hot (15K)'] },
+      { id: 'milk-choco', cat: 'Milk Based', name: 'Chocolate', price: 15000, img: 'images/chocolate.jpeg', variants: ['Ice (13K)', 'Hot (15K)'] },
+      { id: 'milk-milo', cat: 'Milk Based', name: 'Milo', price: 15000, img: 'images/milo.webp', variants: ['Ice (13K)', 'Hot (15K)'] },
+      { id: 'milk-rv', cat: 'Milk Based', name: 'Red Velvet', price: 15000, img: 'images/red velvet.jpeg', variants: ['Ice'] },
+      { id: 'milk-taro', cat: 'Milk Based', name: 'Taro', price: 15000, img: 'images/taro.jpeg', variants: ['Ice'] },
+
+      // Mojito & Happy Yakult
+      { id: 'mojito', cat: 'Segar', name: 'Mojito Series', price: 17000, img: 'images/mojito-series.jpeg', variants: ['Mangga', 'Lemon', 'Lychee', 'Anggur', 'Strawberry'] },
+      { id: 'yakult', cat: 'Segar', name: 'Happy Yakult', price: 19000, img: 'images/happy-yakult.jpeg', variants: ['Mangga', 'Lemon', 'Lychee', 'Anggur', 'Strawberry'] },
+
+      // Makanan
+      { id: 'nasgor-nenek', cat: 'Makanan', name: 'Nasi Goreng Nenek', price: 17000, img: 'images/nasgor.jpeg', variants: ['Reguler'] },
+      { id: 'sate-taichan', cat: 'Makanan', name: 'Nasi Sate Taichan', price: 23000, img: 'images/sate taichan.jpeg', variants: ['Reguler'] },
+      { id: 'kulit-matah', cat: 'Makanan', name: 'Nasi Kulit Sambal Matah', price: 23000, img: 'images/nasi kulit.jpeg', variants: ['Reguler'] },
+      { id: 'ayam-madu', cat: 'Makanan', name: 'Ayam Bakar Madu', price: 23000, img: 'images/ayam bakar.webp', variants: ['Reguler'] },
+      { id: 'ricebowl', cat: 'Makanan', name: 'Rice Bowl', price: 20000, img: 'images/ricebowl.jpeg', variants: ['Reguler'], useSaus: true },
+      { id: 'mie-goreng', cat: 'Makanan', name: 'Mie Goreng', price: 15000, img: 'images/mie goreng.webp', variants: ['Reguler'] },
+      { id: 'mie-nyemek', cat: 'Makanan', name: 'Mie Nyemek', price: 15000, img: 'images/mie nyemek.webp', variants: ['Reguler'] },
+      { id: 'mie-kuah', cat: 'Makanan', name: 'Mie Kuah', price: 15000, img: 'images/mie kuah.webp', variants: ['Reguler'] },
+      { id: 'nasi-telor-ori', cat: 'Makanan', name: 'Nasi Telor Original', price: 13000, img: 'images/nasi telor ori.webp', variants: ['Original'] },
+      { id: 'nasi-telor-saus', cat: 'Makanan', name: 'Nasi Telor Saus', price: 15000, img: 'images/nasi telor saus.webp', variants: ['Reguler'], useSaus: true },
+
+      // Cemilan (Dipisah per item)
+      { id: 'kentang', cat: 'Cemilan', name: 'Kentang Goreng', price: 15000, img: 'images/kentang.webp', variants: ['Reguler'] },
+      { id: 'sosis', cat: 'Cemilan', name: 'Sosis Goreng', price: 15000, img: 'images/sosis.webp', variants: ['Reguler'] },
+      { id: 'baso', cat: 'Cemilan', name: 'Baso Goreng', price: 15000, img: 'images/baso goreng.webp', variants: ['Reguler'] },
+      { id: 'nugget', cat: 'Cemilan', name: 'Nugget', price: 15000, img: 'images/nugget.webp', variants: ['Reguler'] },
+      { id: 'mendoan', cat: 'Cemilan', name: 'Tempe Mendoan', price: 15000, img: 'images/mendoan.webp', variants: ['Reguler'] },
+      { id: 'rujak-cireng', cat: 'Cemilan', name: 'Rujak Cireng', price: 15000, img: 'images/rujak cireng.webp', variants: ['Reguler'] },
+      { id: 'dimsum-goreng', cat: 'Cemilan', name: 'Dimsum Goreng', price: 15000, img: 'images/dimsum goreng.jpeg', variants: ['Reguler'] },
+      { id: 'roti-bakar', cat: 'Cemilan', name: 'Roti Bakar', price: 15000, img: 'images/roti bakar.webp', variants: ['Reguler'] },
+      { id: 'mix-platter', cat: 'Cemilan', name: 'Mix Platter', price: 20000, img: 'images/mix platter.webp', variants: ['Sharing'] },
+
+      // Dessert
+      { id: 'cheesecake', cat: 'Dessert', name: 'Cheesecake', price: 15000, img: 'images/cheesecake.jpeg', variants: ['Strawberry', 'Blueberry', 'Chocolate'] }
+    ];
+
+    const CATS = ['Semua', 'Ramen', 'Kopi Susu', 'Kopi', 'Milk Based', 'Segar', 'Makanan', 'Cemilan', 'Dessert'];
+    let activeCat = 'Semua';
+    let selectedItem = null;
+    let cart = [];
+
+    const rp = (n) => 'Rp ' + Number(n).toLocaleString('id-ID');
+
+    function renderTabs() {
+      document.getElementById('tabs').innerHTML = CATS.map(c =>
+        `<button class="tab-btn ${activeCat === c ? 'active' : ''}" onclick="setCat('${c}')">${c}</button>`
+      ).join('');
+    }
+    function setCat(c) { activeCat = c; renderTabs(); renderMenu(); }
+
+    function getMenuQty(menuId) {
+      return cart.filter(i => i.menuId === menuId).reduce((s, i) => s + i.qty, 0);
+    }
+
+    function changeMenuQty(menuId, delta) {
+      const idx = cart.findIndex(i => i.menuId === menuId);
+      if (idx === -1) return;
+      changeCartQty(idx, delta);
+    }
+
+    function removeMenuFromCart(menuId) {
+      cart = cart.filter(i => i.menuId !== menuId);
+      updateCart();
+      if (cart.length === 0) closeModal('cartModal');
+    }
+
+    function renderMenu() {
+      const items = MENU.filter(m => activeCat === 'Semua' || m.cat === activeCat);
+      document.getElementById('menuGrid').innerHTML = items.map(m => {
+        const qty = getMenuQty(m.id);
+        const actionHtml = qty > 0
+          ? `<div class="card-qty-row">
+               <button onclick="changeMenuQty('${m.id}', -1)" title="Kurangi ${m.name}">-</button>
+               <span>${qty} di keranjang</span>
+               <button onclick="openItemModal('${m.id}')" title="Tambah ${m.name}">+</button>
+               <button class="btn-del-card" onclick="removeMenuFromCart('${m.id}')" title="Hapus ${m.name}">✕</button>
+             </div>`
+          : `<button class="btn" onclick="openItemModal('${m.id}')">+ Tambah</button>`;
+
+        return `
+          <div class="card">
+            <img src="${m.img}" onerror="this.onerror=null;this.src='images/logo.jpeg';" alt="${m.name}" />
+            <div class="card-body">
+              <div>
+                <div class="item-name">${m.name}</div>
+                <div class="item-sub">${m.isRamen ? 'Kuah: Creamy / Shoyu / Spicy' : (m.useSaus ? 'Saus / Sambal' : m.cat)}</div>
+                <div class="item-price">${rp(m.price)}</div>
+              </div>
+              ${actionHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function fillMasterSelect(selectId, list, fallbackLabel) {
+      const active = list.filter(o => o.available);
+      const el = document.getElementById(selectId);
+      el.innerHTML = active.length
+        ? active.map(o => `<option value="${o.label}">${o.label}</option>`).join('')
+        : `<option value="${fallbackLabel}">${fallbackLabel}</option>`;
+    }
+
+    function openItemModal(id) {
+      selectedItem = MENU.find(m => m.id === id);
+      document.getElementById('itemModalTitle').textContent = `${selectedItem.name} (${rp(selectedItem.price)})`;
+      document.getElementById('itemVariant').innerHTML = selectedItem.variants.map(v => `<option value="${v}">${v}</option>`).join('');
+
+      const kuahField = document.getElementById('kuahField');
+      const sausField = document.getElementById('sausField');
+      kuahField.style.display = selectedItem.isRamen ? 'block' : 'none';
+      sausField.style.display = selectedItem.useSaus ? 'block' : 'none';
+
+      if (selectedItem.isRamen) fillMasterSelect('itemKuah', OPTIONS_MASTER.kuahRamen, 'Konfirmasi Admin (kuah habis)');
+      if (selectedItem.useSaus) fillMasterSelect('itemSaus', OPTIONS_MASTER.saus, 'Konfirmasi Admin (saus habis)');
+
+      document.getElementById('itemQty').value = 1;
+      document.getElementById('itemNote').value = '';
+      document.getElementById('itemModal').classList.remove('hidden');
+    }
+
+    function addItemToCart() {
+      const qty = Math.max(1, parseInt(document.getElementById('itemQty').value || '1', 10));
+      const variant = document.getElementById('itemVariant').value;
+      const kuah = selectedItem.isRamen ? document.getElementById('itemKuah').value : '';
+      const saus = selectedItem.useSaus ? document.getElementById('itemSaus').value : '';
+      const note = document.getElementById('itemNote').value.trim();
+      const info = [
+        variant,
+        kuah ? `Kuah ${kuah}` : '',
+        saus ? `Saus ${saus}` : '',
+        note
+      ].filter(Boolean).join(' · ');
+
+      const existing = cart.find(i => i.menuId === selectedItem.id && i.info === info);
+      if (existing) {
+        existing.qty += qty;
+      } else {
+        cart.push({ menuId: selectedItem.id, name: selectedItem.name, price: selectedItem.price, qty, info });
+      }
+      closeModal('itemModal');
+      updateCart();
+    }
+
+    function changeCartQty(idx, delta) {
+      const item = cart[idx];
+      if (!item) return;
+      const nextQty = item.qty + delta;
+      if (nextQty <= 0) {
+        cart.splice(idx, 1);
+      } else {
+        item.qty = nextQty;
+      }
+      updateCart();
+      if (cart.length === 0) closeModal('cartModal');
+    }
+
+    function updateCart() {
+      const count = cart.reduce((s, i) => s + i.qty, 0);
+      const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      document.getElementById('cartBar').classList.toggle('hidden', count === 0);
+      document.getElementById('cartCount').textContent = `${count} item dipilih`;
+      document.getElementById('cartTotal').textContent = rp(total);
+      document.getElementById('cartModalTotal').textContent = rp(total);
+      document.getElementById('cartList').innerHTML = cart.map((item, idx) => `
+        <div class="cart-item">
+          <div>
+            <strong>${item.qty}x ${item.name}</strong><br />
+            <small style="color:var(--muted)">${item.info}</small>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <button class="btn-secondary" style="padding:3px 8px;" onclick="changeCartQty(${idx}, -1)">-</button>
+            <span style="min-width:18px;text-align:center;">${item.qty}</span>
+            <button class="btn-secondary" style="padding:3px 8px;" onclick="changeCartQty(${idx}, 1)">+</button>
+            <span style="margin-left:4px;">${rp(item.price * item.qty)}</span>
+            <button class="btn-secondary" style="padding:4px 8px;" onclick="removeCart(${idx})">✕</button>
+          </div>
+        </div>
+      `).join('');
+      renderMenu();
+    }
+
+    function removeCart(idx) {
+      cart.splice(idx, 1);
+      updateCart();
+      if (!cart.length) closeModal('cartModal');
+    }
+
+    function openCartModal() { document.getElementById('cartModal').classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    function sendWhatsApp() {
+      const nameInput = document.getElementById('custName');
+      const payInput = document.getElementById('payMethod');
+      const name = nameInput.value.trim();
+      const payMethod = payInput.value;
+
+      if (!name) {
+        alert('Mohon isi nama pemesan terlebih dahulu.');
+        nameInput.focus();
+        return;
+      }
+      if (!payMethod) {
+        alert('Mohon pilih metode pembayaran (Cash atau QRIS) terlebih dahulu.');
+        payInput.focus();
+        return;
+      }
+      if (!cart.length) {
+        alert('Keranjang masih kosong.');
+        return;
+      }
+
+      const lines = cart.map(i => `- ${i.qty}x ${i.name} (${i.info}) = ${rp(i.price * i.qty)}`);
+      const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const msg = [
+        'Halo *Oemah Lawas*, saya mau pesan *DELIVERY*:',
+        `Nama: ${name}`,
+        '',
+        '*Pesanan:*',
+        ...lines,
+        '',
+        `Subtotal Menu: *${rp(total)}*`,
+        'Lokasi: *(saya shareloc di bawah chat ini ya)*',
+        `Pembayaran: *${payMethod}* *(konfirmasi bersama admin di WA)*`
+      ].join('\n');
+
+      window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank');
+
+      cart = [];
+      nameInput.value = '';
+      payInput.value = '';
+      updateCart();
+      closeModal('cartModal');
+    }
+
+    renderTabs();
+    renderMenu();
+  </script>
+</body>
+</html>
