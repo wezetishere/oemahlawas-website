@@ -32,6 +32,7 @@
       max-width: 960px; margin: auto;
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
     }
+    .header-right { display: flex; align-items: center; gap: 8px; }
     .brand { display: flex; align-items: center; gap: 12px; }
     .brand img {
       width: 44px; height: 44px; border-radius: 50%; object-fit: cover;
@@ -43,6 +44,12 @@
       font-size: 11px; background: #2a1f18; border: 1px solid var(--border);
       padding: 6px 10px; border-radius: 999px; white-space: nowrap;
     }
+    .btn-setting {
+      font-size: 11px; font-weight: 700; background: #2a1f18; color: var(--gold);
+      border: 1px solid var(--gold); padding: 6px 10px; border-radius: 999px;
+      cursor: pointer; white-space: nowrap;
+    }
+    .btn-setting:hover { background: var(--gold); color: var(--bg-dark); }
     .container { max-width: 960px; margin: auto; padding: 16px; }
     .hero {
       position: relative; border-radius: 16px; overflow: hidden;
@@ -74,16 +81,23 @@
       background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px;
       overflow: hidden; display: flex; flex-direction: column;
     }
+    .card.soldout { opacity: 0.72; }
     .card img { width: 100%; height: 145px; object-fit: cover; display: block; background: #120d0a; }
     .card-body { padding: 12px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
     .item-name { font-weight: 700; font-size: 15px; }
     .item-sub { font-size: 12px; color: var(--muted); }
     .item-price { font-size: 14px; font-weight: 700; color: var(--gold); margin-top: 2px; }
+    .badge-soldout {
+      display: inline-block; font-size: 10px; font-weight: 700;
+      color: var(--danger); border: 1px solid rgba(224, 108, 108, 0.5);
+      background: rgba(224, 108, 108, 0.12); padding: 2px 7px; border-radius: 999px; margin-left: 6px;
+    }
     .btn {
       background: #2a1f18; color: var(--cream); border: 1px solid var(--gold);
       padding: 8px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
-    .btn:hover { background: var(--gold); color: var(--bg-dark); }
+    .btn:hover:not(:disabled) { background: var(--gold); color: var(--bg-dark); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; border-color: #5a483d; color: var(--muted); }
     .card-qty-row {
       display: flex; align-items: center; justify-content: space-between; gap: 4px;
       background: #2a1f18; border: 1px solid var(--gold); border-radius: 8px; padding: 4px 6px;
@@ -118,6 +132,7 @@
       width: 100%; max-width: 460px; background: var(--card-bg); border: 1px solid var(--border);
       border-radius: 16px; padding: 18px; max-height: 90vh; overflow-y: auto;
     }
+    .modal.modal-wide { max-width: 680px; }
     .modal h3 { font-family: Georgia, serif; font-size: 20px; color: var(--gold); margin-bottom: 10px; }
     .field { margin-bottom: 11px; }
     .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
@@ -136,10 +151,27 @@
       border: 1px solid rgba(217, 167, 106, 0.35);
       line-height: 1.45;
     }
-    .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; }
+    .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; flex-wrap: wrap; }
     .btn-secondary {
       background: transparent; color: var(--muted); border: 1px solid var(--border);
-      padding: 9px 14px; border-radius: 8px; cursor: pointer; font-weight: 600;
+      padding: 9px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 12px;
+    }
+    .setting-row {
+      display: grid; grid-template-columns: 1.2fr 105px 1fr 96px; gap: 8px; align-items: center;
+      padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 12px;
+    }
+    .setting-row input[type="number"], .setting-row input[type="text"] {
+      width: 100%; padding: 6px 8px; border-radius: 6px;
+      background: var(--bg-dark); color: var(--cream); border: 1px solid var(--border); font-size: 12px;
+    }
+    .setting-chip-group { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 14px; }
+    .chip-toggle {
+      font-size: 12px; padding: 5px 10px; border-radius: 999px; cursor: pointer;
+      border: 1px solid var(--border); background: var(--bg-dark); color: var(--muted);
+    }
+    .chip-toggle.on { border-color: var(--wa); color: var(--cream); background: rgba(37, 211, 102, 0.14); }
+    @media (max-width: 600px) {
+      .setting-row { grid-template-columns: 1fr 1fr; }
     }
   </style>
 </head>
@@ -153,7 +185,10 @@
           <p>Coffee &amp; Nostalgia · Order Delivery</p>
         </div>
       </div>
-      <div class="badge-jam">16.30 – 00.00 WIB</div>
+      <div class="header-right">
+        <button class="btn-setting" onclick="openSettingModal()">Setting Menu</button>
+        <div class="badge-jam">16.30 – 00.00 WIB</div>
+      </div>
     </div>
   </header>
 
@@ -250,8 +285,37 @@
     </div>
   </div>
 
+  <!-- Modal Setting Tiap Menu -->
+  <div id="settingModal" class="modal-backdrop hidden">
+    <div class="modal modal-wide">
+      <h3>Setting Menu &amp; Stok</h3>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">
+        Atur status Sold Out, harga, atau file gambar tiap menu. Tersimpan otomatis di browser ini.
+      </p>
+
+      <div style="font-size:12px;font-weight:700;color:var(--gold);">Kuah Ramen</div>
+      <div id="settingKuah" class="setting-chip-group"></div>
+
+      <div style="font-size:12px;font-weight:700;color:var(--gold);">Saus / Sambal</div>
+      <div id="settingSaus" class="setting-chip-group"></div>
+
+      <div class="field">
+        <input id="settingSearch" type="text" placeholder="Cari nama menu..." oninput="renderSettingList()" />
+      </div>
+
+      <div id="settingList" style="max-height:320px;overflow-y:auto;"></div>
+
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="copyMenuJson()">Salin JSON Menu</button>
+        <button class="btn-secondary" style="color:var(--danger);border-color:rgba(224,108,108,0.45);" onclick="resetMenuSettings()">Reset Default</button>
+        <button class="btn" onclick="closeModal('settingModal')">Selesai</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const WA_NUMBER = '628557912311';
+    const STORAGE_KEY = 'oemah_lawas_menu_settings_v1';
 
     // Kontrol stok terpusat (ubah available menjadi false jika habis)
     const OPTIONS_MASTER = {
@@ -267,75 +331,111 @@
       ]
     };
 
-    const MENU = [
+    const DEFAULT_MENU = [
       // Ramen
-      { id: 'ramen-ori', cat: 'Ramen', name: 'Ramen Ori', price: 20000, img: 'images/ramen ori.webp', variants: ['Original'], isRamen: true },
-      { id: 'ramen-katsu', cat: 'Ramen', name: 'Ramen Katsu', price: 25000, img: 'images/ramen katsu.webp', variants: ['Chicken Katsu'], isRamen: true },
+      { id: 'ramen-ori', cat: 'Ramen', name: 'Ramen Ori', price: 20000, img: 'images/ramen ori.webp', variants: ['Original'], isRamen: true, soldOut: false },
+      { id: 'ramen-katsu', cat: 'Ramen', name: 'Ramen Katsu', price: 25000, img: 'images/ramen katsu.webp', variants: ['Chicken Katsu'], isRamen: true, soldOut: false },
 
       // Kopi Susu Series
-      { id: 'kopsus-ori', cat: 'Kopi Susu', name: 'Kopi Susu Original', price: 17000, img: 'images/kopsus ori.webp', variants: ['Ice', 'Hot'] },
-      { id: 'kopsus-raspberry', cat: 'Kopi Susu', name: 'Kopi Susu Raspberry', price: 22000, img: 'images/kopsus raspberry.jpeg', variants: ['Ice', 'Hot'] },
-      { id: 'kopsus-caramel', cat: 'Kopi Susu', name: 'Kopi Susu Caramel', price: 22000, img: 'images/kopsus caramel.jpeg', variants: ['Ice', 'Hot'] },
-      { id: 'kopsus-butterscotch', cat: 'Kopi Susu', name: 'Kopi Susu Butterscotch', price: 22000, img: 'images/kopsus butterscotch.jpeg', variants: ['Ice', 'Hot'] },
-      { id: 'kopsus-pistachio', cat: 'Kopi Susu', name: 'Kopi Susu Pistachio', price: 22000, img: 'images/kopsus pistachio.jpeg', variants: ['Ice', 'Hot'] },
-      { id: 'kopsus-hazelnut', cat: 'Kopi Susu', name: 'Kopi Susu Hazelnut', price: 22000, img: 'images/kopsus hazelnut.jpeg', variants: ['Ice', 'Hot'] },
-      { id: 'kopsus-250', cat: 'Kopi Susu', name: 'Kopi Susu Botol 250ml', price: 20000, img: 'images/250ml.webp', variants: ['Chilled'] },
-      { id: 'kopsus-500', cat: 'Kopi Susu', name: 'Kopi Susu Botol 500ml', price: 40000, img: 'images/500ml.webp', variants: ['Chilled'] },
-      { id: 'kopsus-1000', cat: 'Kopi Susu', name: 'Kopi Susu Botol 1000ml', price: 75000, img: 'images/1000ml.webp', variants: ['Chilled'] },
+      { id: 'kopsus-ori', cat: 'Kopi Susu', name: 'Kopi Susu Original', price: 17000, img: 'images/kopsus ori.webp', variants: ['Ice', 'Hot'], soldOut: false },
+      { id: 'kopsus-raspberry', cat: 'Kopi Susu', name: 'Kopi Susu Raspberry', price: 22000, img: 'images/kopsus raspberry.jpeg', variants: ['Ice', 'Hot'], soldOut: false },
+      { id: 'kopsus-caramel', cat: 'Kopi Susu', name: 'Kopi Susu Caramel', price: 22000, img: 'images/kopsus caramel.jpeg', variants: ['Ice', 'Hot'], soldOut: false },
+      { id: 'kopsus-butterscotch', cat: 'Kopi Susu', name: 'Kopi Susu Butterscotch', price: 22000, img: 'images/kopsus butterscotch.jpeg', variants: ['Ice', 'Hot'], soldOut: false },
+      { id: 'kopsus-pistachio', cat: 'Kopi Susu', name: 'Kopi Susu Pistachio', price: 22000, img: 'images/kopsus pistachio.jpeg', variants: ['Ice', 'Hot'], soldOut: false },
+      { id: 'kopsus-hazelnut', cat: 'Kopi Susu', name: 'Kopi Susu Hazelnut', price: 22000, img: 'images/kopsus hazelnut.jpeg', variants: ['Ice', 'Hot'], soldOut: false },
+      { id: 'kopsus-250', cat: 'Kopi Susu', name: 'Kopi Susu Botol 250ml', price: 20000, img: 'images/250ml.webp', variants: ['Chilled'], soldOut: false },
+      { id: 'kopsus-500', cat: 'Kopi Susu', name: 'Kopi Susu Botol 500ml', price: 40000, img: 'images/500ml.webp', variants: ['Chilled'], soldOut: false },
+      { id: 'kopsus-1000', cat: 'Kopi Susu', name: 'Kopi Susu Botol 1000ml', price: 75000, img: 'images/1000ml.webp', variants: ['Chilled'], soldOut: false },
 
       // Manual Brew & Espresso (Dirty Latte tidak tersedia untuk delivery)
-      { id: 'v60', cat: 'Kopi', name: 'V60', price: 17000, img: 'images/v60.webp', variants: ['Hot'] },
-      { id: 'japanese-ice', cat: 'Kopi', name: 'Japanese Ice', price: 17000, img: 'images/japanese.webp', variants: ['Ice'] },
-      { id: 'vietnam-drip', cat: 'Kopi', name: 'Vietnam Drip', price: 17000, img: 'images/vietnam drip.webp', variants: ['Ice (15K)', 'Hot (12K)'] },
-      { id: 'tubruk', cat: 'Kopi', name: 'Kopi Tubruk', price: 10000, img: 'images/tubruk.webp', variants: ['Hot'] },
-      { id: 'americano', cat: 'Kopi', name: 'Americano', price: 17000, img: 'images/americano.webp', variants: ['Ice (15K)', 'Hot (12K)'] },
-      { id: 'latte', cat: 'Kopi', name: 'Latte', price: 17000, img: 'images/latte.webp', variants: ['Ice', 'Hot'] },
-      { id: 'cappuccino', cat: 'Kopi', name: 'Cappuccino', price: 17000, img: 'images/cappuccino.webp', variants: ['Ice', 'Hot'] },
+      { id: 'v60', cat: 'Kopi', name: 'V60', price: 17000, img: 'images/v60.webp', variants: ['Hot'], soldOut: false },
+      { id: 'japanese-ice', cat: 'Kopi', name: 'Japanese Ice', price: 17000, img: 'images/japanese.webp', variants: ['Ice'], soldOut: false },
+      { id: 'vietnam-drip', cat: 'Kopi', name: 'Vietnam Drip', price: 17000, img: 'images/vietnam drip.webp', variants: ['Ice (15K)', 'Hot (12K)'], soldOut: false },
+      { id: 'tubruk', cat: 'Kopi', name: 'Kopi Tubruk', price: 10000, img: 'images/tubruk.webp', variants: ['Hot'], soldOut: false },
+      { id: 'americano', cat: 'Kopi', name: 'Americano', price: 17000, img: 'images/americano.webp', variants: ['Ice (15K)', 'Hot (12K)'], soldOut: false },
+      { id: 'latte', cat: 'Kopi', name: 'Latte', price: 17000, img: 'images/latte.webp', variants: ['Ice', 'Hot'], soldOut: false },
+      { id: 'cappuccino', cat: 'Kopi', name: 'Cappuccino', price: 17000, img: 'images/cappuccino.webp', variants: ['Ice', 'Hot'], soldOut: false },
 
       // Milk Based
-      { id: 'milk-matcha', cat: 'Milk Based', name: 'Matcha', price: 15000, img: 'images/matcha.jpeg', variants: ['Ice (13K)', 'Hot (15K)'] },
-      { id: 'milk-choco', cat: 'Milk Based', name: 'Chocolate', price: 15000, img: 'images/chocolate.jpeg', variants: ['Ice (13K)', 'Hot (15K)'] },
-      { id: 'milk-milo', cat: 'Milk Based', name: 'Milo', price: 15000, img: 'images/milo.webp', variants: ['Ice (13K)', 'Hot (15K)'] },
-      { id: 'milk-rv', cat: 'Milk Based', name: 'Red Velvet', price: 15000, img: 'images/red velvet.jpeg', variants: ['Ice'] },
-      { id: 'milk-taro', cat: 'Milk Based', name: 'Taro', price: 15000, img: 'images/taro.jpeg', variants: ['Ice'] },
+      { id: 'milk-matcha', cat: 'Milk Based', name: 'Matcha', price: 15000, img: 'images/matcha.jpeg', variants: ['Ice (13K)', 'Hot (15K)'], soldOut: false },
+      { id: 'milk-choco', cat: 'Milk Based', name: 'Chocolate', price: 15000, img: 'images/chocolate.jpeg', variants: ['Ice (13K)', 'Hot (15K)'], soldOut: false },
+      { id: 'milk-milo', cat: 'Milk Based', name: 'Milo', price: 15000, img: 'images/milo.webp', variants: ['Ice (13K)', 'Hot (15K)'], soldOut: false },
+      { id: 'milk-rv', cat: 'Milk Based', name: 'Red Velvet', price: 15000, img: 'images/red velvet.jpeg', variants: ['Ice'], soldOut: false },
+      { id: 'milk-taro', cat: 'Milk Based', name: 'Taro', price: 15000, img: 'images/taro.jpeg', variants: ['Ice'], soldOut: false },
 
       // Mojito & Happy Yakult
-      { id: 'mojito', cat: 'Segar', name: 'Mojito Series', price: 17000, img: 'images/mojito-series.jpeg', variants: ['Mangga', 'Lemon', 'Lychee', 'Anggur', 'Strawberry'] },
-      { id: 'yakult', cat: 'Segar', name: 'Happy Yakult', price: 19000, img: 'images/happy-yakult.jpeg', variants: ['Mangga', 'Lemon', 'Lychee', 'Anggur', 'Strawberry'] },
+      { id: 'mojito', cat: 'Segar', name: 'Mojito Series', price: 17000, img: 'images/mojito-series.jpeg', variants: ['Mangga', 'Lemon', 'Lychee', 'Anggur', 'Strawberry'], soldOut: false },
+      { id: 'yakult', cat: 'Segar', name: 'Happy Yakult', price: 19000, img: 'images/happy-yakult.jpeg', variants: ['Mangga', 'Lemon', 'Lychee', 'Anggur', 'Strawberry'], soldOut: false },
 
       // Makanan
-      { id: 'nasgor-nenek', cat: 'Makanan', name: 'Nasi Goreng Nenek', price: 17000, img: 'images/nasgor.jpeg', variants: ['Reguler'] },
-      { id: 'sate-taichan', cat: 'Makanan', name: 'Nasi Sate Taichan', price: 23000, img: 'images/sate taichan.jpeg', variants: ['Reguler'] },
-      { id: 'kulit-matah', cat: 'Makanan', name: 'Nasi Kulit Sambal Matah', price: 23000, img: 'images/nasi kulit.jpeg', variants: ['Reguler'] },
-      { id: 'ayam-madu', cat: 'Makanan', name: 'Ayam Bakar Madu', price: 23000, img: 'images/ayam bakar.webp', variants: ['Reguler'] },
-      { id: 'ricebowl', cat: 'Makanan', name: 'Rice Bowl', price: 20000, img: 'images/ricebowl.jpeg', variants: ['Reguler'], useSaus: true },
-      { id: 'mie-goreng', cat: 'Makanan', name: 'Mie Goreng', price: 15000, img: 'images/mie goreng.webp', variants: ['Reguler'] },
-      { id: 'mie-nyemek', cat: 'Makanan', name: 'Mie Nyemek', price: 15000, img: 'images/mie nyemek.webp', variants: ['Reguler'] },
-      { id: 'mie-kuah', cat: 'Makanan', name: 'Mie Kuah', price: 15000, img: 'images/mie kuah.webp', variants: ['Reguler'] },
-      { id: 'nasi-telor-ori', cat: 'Makanan', name: 'Nasi Telor Original', price: 13000, img: 'images/nasi telor ori.webp', variants: ['Original'] },
-      { id: 'nasi-telor-saus', cat: 'Makanan', name: 'Nasi Telor Saus', price: 15000, img: 'images/nasi telor saus.webp', variants: ['Reguler'], useSaus: true },
+      { id: 'nasgor-nenek', cat: 'Makanan', name: 'Nasi Goreng Nenek', price: 17000, img: 'images/nasgor.jpeg', variants: ['Reguler'], soldOut: false },
+      { id: 'sate-taichan', cat: 'Makanan', name: 'Nasi Sate Taichan', price: 23000, img: 'images/sate taichan.jpeg', variants: ['Reguler'], soldOut: false },
+      { id: 'kulit-matah', cat: 'Makanan', name: 'Nasi Kulit Sambal Matah', price: 23000, img: 'images/nasi kulit.jpeg', variants: ['Reguler'], soldOut: false },
+      { id: 'ayam-madu', cat: 'Makanan', name: 'Ayam Bakar Madu', price: 23000, img: 'images/ayam bakar.webp', variants: ['Reguler'], soldOut: false },
+      { id: 'ricebowl', cat: 'Makanan', name: 'Rice Bowl', price: 20000, img: 'images/ricebowl.jpeg', variants: ['Reguler'], useSaus: true, soldOut: false },
+      { id: 'mie-goreng', cat: 'Makanan', name: 'Mie Goreng', price: 15000, img: 'images/mie goreng.webp', variants: ['Reguler'], soldOut: false },
+      { id: 'mie-nyemek', cat: 'Makanan', name: 'Mie Nyemek', price: 15000, img: 'images/mie nyemek.webp', variants: ['Reguler'], soldOut: false },
+      { id: 'mie-kuah', cat: 'Makanan', name: 'Mie Kuah', price: 15000, img: 'images/mie kuah.webp', variants: ['Reguler'], soldOut: false },
+      { id: 'nasi-telor-ori', cat: 'Makanan', name: 'Nasi Telor Original', price: 13000, img: 'images/nasi telor ori.webp', variants: ['Original'], soldOut: false },
+      { id: 'nasi-telor-saus', cat: 'Makanan', name: 'Nasi Telor Saus', price: 15000, img: 'images/nasi telor saus.webp', variants: ['Reguler'], useSaus: true, soldOut: false },
 
       // Cemilan (Dipisah per item)
-      { id: 'kentang', cat: 'Cemilan', name: 'Kentang Goreng', price: 15000, img: 'images/kentang.webp', variants: ['Reguler'] },
-      { id: 'sosis', cat: 'Cemilan', name: 'Sosis Goreng', price: 15000, img: 'images/sosis.webp', variants: ['Reguler'] },
-      { id: 'baso', cat: 'Cemilan', name: 'Baso Goreng', price: 15000, img: 'images/baso goreng.webp', variants: ['Reguler'] },
-      { id: 'nugget', cat: 'Cemilan', name: 'Nugget', price: 15000, img: 'images/nugget.webp', variants: ['Reguler'] },
-      { id: 'mendoan', cat: 'Cemilan', name: 'Tempe Mendoan', price: 15000, img: 'images/mendoan.webp', variants: ['Reguler'] },
-      { id: 'rujak-cireng', cat: 'Cemilan', name: 'Rujak Cireng', price: 15000, img: 'images/rujak cireng.webp', variants: ['Reguler'] },
-      { id: 'dimsum-goreng', cat: 'Cemilan', name: 'Dimsum Goreng', price: 15000, img: 'images/dimsum goreng.jpeg', variants: ['Reguler'] },
-      { id: 'roti-bakar', cat: 'Cemilan', name: 'Roti Bakar', price: 15000, img: 'images/roti bakar.webp', variants: ['Reguler'] },
-      { id: 'mix-platter', cat: 'Cemilan', name: 'Mix Platter', price: 20000, img: 'images/mix platter.webp', variants: ['Sharing'] },
+      { id: 'kentang', cat: 'Cemilan', name: 'Kentang Goreng', price: 15000, img: 'images/kentang.webp', variants: ['Reguler'], soldOut: false },
+      { id: 'sosis', cat: 'Cemilan', name: 'Sosis Goreng', price: 15000, img: 'images/sosis.webp', variants: ['Reguler'], soldOut: false },
+      { id: 'baso', cat: 'Cemilan', name: 'Baso Goreng', price: 15000, img: 'images/baso goreng.webp', variants: ['Reguler'], soldOut: false },
+      { id: 'nugget', cat: 'Cemilan', name: 'Nugget', price: 15000, img: 'images/nugget.webp', variants: ['Reguler'], soldOut: false },
+      { id: 'mendoan', cat: 'Cemilan', name: 'Tempe Mendoan', price: 15000, img: 'images/mendoan.webp', variants: ['Reguler'], soldOut: false },
+      { id: 'rujak-cireng', cat: 'Cemilan', name: 'Rujak Cireng', price: 15000, img: 'images/rujak cireng.webp', variants: ['Reguler'], soldOut: false },
+      { id: 'dimsum-goreng', cat: 'Cemilan', name: 'Dimsum Goreng', price: 15000, img: 'images/dimsum goreng.jpeg', variants: ['Reguler'], soldOut: false },
+      { id: 'roti-bakar', cat: 'Cemilan', name: 'Roti Bakar', price: 15000, img: 'images/roti bakar.webp', variants: ['Reguler'], soldOut: false },
+      { id: 'mix-platter', cat: 'Cemilan', name: 'Mix Platter', price: 20000, img: 'images/mix platter.webp', variants: ['Sharing'], soldOut: false },
 
       // Dessert
-      { id: 'cheesecake', cat: 'Dessert', name: 'Cheesecake', price: 15000, img: 'images/cheesecake.jpeg', variants: ['Strawberry', 'Blueberry', 'Chocolate'] }
+      { id: 'cheesecake', cat: 'Dessert', name: 'Cheesecake', price: 15000, img: 'images/cheesecake.jpeg', variants: ['Strawberry', 'Blueberry', 'Chocolate'], soldOut: false }
     ];
 
     const CATS = ['Semua', 'Ramen', 'Kopi Susu', 'Kopi', 'Milk Based', 'Segar', 'Makanan', 'Cemilan', 'Dessert'];
+    let MENU = structuredClone(DEFAULT_MENU);
     let activeCat = 'Semua';
     let selectedItem = null;
     let cart = [];
 
     const rp = (n) => 'Rp ' + Number(n).toLocaleString('id-ID');
+
+    function loadSettings() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        if (Array.isArray(saved.menu)) {
+          MENU = DEFAULT_MENU.map(def => {
+            const found = saved.menu.find(s => s.id === def.id);
+            return found ? { ...def, price: Number(found.price) || def.price, img: found.img || def.img, soldOut: Boolean(found.soldOut) } : { ...def };
+          });
+        }
+        if (saved.options?.kuahRamen) {
+          OPTIONS_MASTER.kuahRamen.forEach(o => {
+            const found = saved.options.kuahRamen.find(x => x.label === o.label);
+            if (found) o.available = Boolean(found.available);
+          });
+        }
+        if (saved.options?.saus) {
+          OPTIONS_MASTER.saus.forEach(o => {
+            const found = saved.options.saus.find(x => x.label === o.label);
+            if (found) o.available = Boolean(found.available);
+          });
+        }
+      } catch (_) {}
+    }
+
+    function saveSettings() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          menu: MENU.map(m => ({ id: m.id, price: m.price, img: m.img, soldOut: Boolean(m.soldOut) })),
+          options: OPTIONS_MASTER
+        }));
+      } catch (_) {}
+    }
 
     function renderTabs() {
       document.getElementById('tabs').innerHTML = CATS.map(c =>
@@ -364,21 +464,26 @@
       const items = MENU.filter(m => activeCat === 'Semua' || m.cat === activeCat);
       document.getElementById('menuGrid').innerHTML = items.map(m => {
         const qty = getMenuQty(m.id);
-        const actionHtml = qty > 0
-          ? `<div class="card-qty-row">
+        let actionHtml;
+        if (m.soldOut) {
+          actionHtml = `<button class="btn" disabled>Sold Out</button>`;
+        } else if (qty > 0) {
+          actionHtml = `<div class="card-qty-row">
                <button onclick="changeMenuQty('${m.id}', -1)" title="Kurangi ${m.name}">-</button>
                <span>${qty} di keranjang</span>
                <button onclick="openItemModal('${m.id}')" title="Tambah ${m.name}">+</button>
                <button class="btn-del-card" onclick="removeMenuFromCart('${m.id}')" title="Hapus ${m.name}">✕</button>
-             </div>`
-          : `<button class="btn" onclick="openItemModal('${m.id}')">+ Tambah</button>`;
+             </div>`;
+        } else {
+          actionHtml = `<button class="btn" onclick="openItemModal('${m.id}')">+ Tambah</button>`;
+        }
 
         return `
-          <div class="card">
+          <div class="card ${m.soldOut ? 'soldout' : ''}">
             <img src="${m.img}" onerror="this.onerror=null;this.src='images/Logo.jpeg';" alt="${m.name}" />
             <div class="card-body">
               <div>
-                <div class="item-name">${m.name}</div>
+                <div class="item-name">${m.name}${m.soldOut ? '<span class="badge-soldout">Sold Out</span>' : ''}</div>
                 <div class="item-sub">${m.isRamen ? 'Kuah: Creamy / Shoyu / Spicy' : (m.useSaus ? 'Saus / Sambal' : m.cat)}</div>
                 <div class="item-price">${rp(m.price)}</div>
               </div>
@@ -387,6 +492,79 @@
           </div>
         `;
       }).join('');
+    }
+
+    function openSettingModal() {
+      renderOptionChips('settingKuah', OPTIONS_MASTER.kuahRamen);
+      renderOptionChips('settingSaus', OPTIONS_MASTER.saus);
+      renderSettingList();
+      document.getElementById('settingModal').classList.remove('hidden');
+    }
+
+    function renderOptionChips(containerId, list) {
+      const el = document.getElementById(containerId);
+      el.innerHTML = list.map((o, i) => `
+        <button type="button" class="chip-toggle ${o.available ? 'on' : ''}" onclick="toggleOption('${containerId}', ${i})">
+          ${o.label}: ${o.available ? 'Aktif' : 'Habis'}
+        </button>
+      `).join('');
+    }
+
+    function toggleOption(containerId, idx) {
+      const list = containerId === 'settingKuah' ? OPTIONS_MASTER.kuahRamen : OPTIONS_MASTER.saus;
+      list[idx].available = !list[idx].available;
+      saveSettings();
+      renderOptionChips(containerId, list);
+    }
+
+    function renderSettingList() {
+      const q = (document.getElementById('settingSearch').value || '').trim().toLowerCase();
+      const filtered = MENU.filter(m => !q || m.name.toLowerCase().includes(q) || m.cat.toLowerCase().includes(q));
+      document.getElementById('settingList').innerHTML = filtered.map(m => `
+        <div class="setting-row">
+          <div><strong>${m.name}</strong><br /><small style="color:var(--muted)">${m.cat}</small></div>
+          <input type="number" min="0" step="500" value="${m.price}" onchange="updateMenuSetting('${m.id}', 'price', this.value)" />
+          <input type="text" value="${m.img}" onchange="updateMenuSetting('${m.id}', 'img', this.value)" />
+          <button type="button" class="btn-secondary" style="${m.soldOut ? 'color:var(--danger);border-color:rgba(224,108,108,0.6);' : 'color:var(--wa);border-color:rgba(37,211,102,0.5);'}" onclick="updateMenuSetting('${m.id}', 'soldOut', ${!m.soldOut})">
+            ${m.soldOut ? 'Sold Out' : 'Tersedia'}
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function updateMenuSetting(id, field, value) {
+      const item = MENU.find(m => m.id === id);
+      if (!item) return;
+      if (field === 'price') item.price = Math.max(0, parseInt(value || '0', 10));
+      if (field === 'img') item.img = String(value || '').trim() || 'images/Logo.jpeg';
+      if (field === 'soldOut') {
+        item.soldOut = Boolean(value);
+        if (item.soldOut) removeMenuFromCart(id);
+      }
+      saveSettings();
+      renderMenu();
+      renderSettingList();
+    }
+
+    function resetMenuSettings() {
+      localStorage.removeItem(STORAGE_KEY);
+      MENU = structuredClone(DEFAULT_MENU);
+      OPTIONS_MASTER.kuahRamen.forEach(o => { o.available = true; });
+      OPTIONS_MASTER.saus.forEach(o => { o.available = true; });
+      renderMenu();
+      openSettingModal();
+    }
+
+    function copyMenuJson() {
+      const payload = JSON.stringify({
+        optionsMaster: OPTIONS_MASTER,
+        menu: MENU.map(({ id, name, price, img, soldOut }) => ({ id, name, price, img, soldOut }))
+      }, null, 2);
+      navigator.clipboard?.writeText(payload).then(() => {
+        alert('JSON pengaturan menu tersalin ke clipboard.');
+      }).catch(() => {
+        prompt('Salin JSON berikut:', payload);
+      });
     }
 
     function fillMasterSelect(selectId, list, fallbackLabel) {
@@ -399,6 +577,7 @@
 
     function openItemModal(id) {
       selectedItem = MENU.find(m => m.id === id);
+      if (!selectedItem || selectedItem.soldOut) return;
       document.getElementById('itemModalTitle').textContent = `${selectedItem.name} (${rp(selectedItem.price)})`;
       document.getElementById('itemVariant').innerHTML = selectedItem.variants.map(v => `<option value="${v}">${v}</option>`).join('');
 
@@ -529,6 +708,7 @@
       closeModal('cartModal');
     }
 
+    loadSettings();
     renderTabs();
     renderMenu();
   </script>
