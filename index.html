@@ -32,7 +32,6 @@
       max-width: 960px; margin: auto;
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
     }
-    .header-right { display: flex; align-items: center; gap: 8px; }
     .brand { display: flex; align-items: center; gap: 12px; }
     .brand img {
       width: 44px; height: 44px; border-radius: 50%; object-fit: cover;
@@ -44,12 +43,6 @@
       font-size: 11px; background: #2a1f18; border: 1px solid var(--border);
       padding: 6px 10px; border-radius: 999px; white-space: nowrap;
     }
-    .btn-setting {
-      font-size: 11px; font-weight: 700; background: #2a1f18; color: var(--gold);
-      border: 1px solid var(--gold); padding: 6px 10px; border-radius: 999px;
-      cursor: pointer; white-space: nowrap;
-    }
-    .btn-setting:hover { background: var(--gold); color: var(--bg-dark); }
     .container { max-width: 960px; margin: auto; padding: 16px; }
     .hero {
       position: relative; border-radius: 16px; overflow: hidden;
@@ -81,7 +74,7 @@
       background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px;
       overflow: hidden; display: flex; flex-direction: column;
     }
-    .card.soldout { opacity: 0.72; }
+    .card.soldout { opacity: 0.65; }
     .card img { width: 100%; height: 145px; object-fit: cover; display: block; background: #120d0a; }
     .card-body { padding: 12px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
     .item-name { font-weight: 700; font-size: 15px; }
@@ -132,7 +125,6 @@
       width: 100%; max-width: 460px; background: var(--card-bg); border: 1px solid var(--border);
       border-radius: 16px; padding: 18px; max-height: 90vh; overflow-y: auto;
     }
-    .modal.modal-wide { max-width: 680px; }
     .modal h3 { font-family: Georgia, serif; font-size: 20px; color: var(--gold); margin-bottom: 10px; }
     .field { margin-bottom: 11px; }
     .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
@@ -156,23 +148,6 @@
       background: transparent; color: var(--muted); border: 1px solid var(--border);
       padding: 9px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 12px;
     }
-    .setting-row {
-      display: grid; grid-template-columns: 1.2fr 105px 1fr 96px; gap: 8px; align-items: center;
-      padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 12px;
-    }
-    .setting-row input[type="number"], .setting-row input[type="text"] {
-      width: 100%; padding: 6px 8px; border-radius: 6px;
-      background: var(--bg-dark); color: var(--cream); border: 1px solid var(--border); font-size: 12px;
-    }
-    .setting-chip-group { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 14px; }
-    .chip-toggle {
-      font-size: 12px; padding: 5px 10px; border-radius: 999px; cursor: pointer;
-      border: 1px solid var(--border); background: var(--bg-dark); color: var(--muted);
-    }
-    .chip-toggle.on { border-color: var(--wa); color: var(--cream); background: rgba(37, 211, 102, 0.14); }
-    @media (max-width: 600px) {
-      .setting-row { grid-template-columns: 1fr 1fr; }
-    }
   </style>
 </head>
 <body>
@@ -185,10 +160,7 @@
           <p>Coffee &amp; Nostalgia · Order Delivery</p>
         </div>
       </div>
-      <div class="header-right">
-        <button class="btn-setting" onclick="openSettingModal()">Setting Menu</button>
-        <div class="badge-jam">16.30 – 00.00 WIB</div>
-      </div>
+      <div class="badge-jam">16.30 – 00.00 WIB</div>
     </div>
   </header>
 
@@ -285,37 +257,8 @@
     </div>
   </div>
 
-  <!-- Modal Setting Tiap Menu -->
-  <div id="settingModal" class="modal-backdrop hidden">
-    <div class="modal modal-wide">
-      <h3>Setting Menu &amp; Stok</h3>
-      <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">
-        Atur status Sold Out, harga, atau file gambar tiap menu. Tersimpan otomatis di browser ini.
-      </p>
-
-      <div style="font-size:12px;font-weight:700;color:var(--gold);">Kuah Ramen</div>
-      <div id="settingKuah" class="setting-chip-group"></div>
-
-      <div style="font-size:12px;font-weight:700;color:var(--gold);">Saus / Sambal</div>
-      <div id="settingSaus" class="setting-chip-group"></div>
-
-      <div class="field">
-        <input id="settingSearch" type="text" placeholder="Cari nama menu..." oninput="renderSettingList()" />
-      </div>
-
-      <div id="settingList" style="max-height:320px;overflow-y:auto;"></div>
-
-      <div class="modal-actions">
-        <button class="btn-secondary" onclick="copyMenuJson()">Salin JSON Menu</button>
-        <button class="btn-secondary" style="color:var(--danger);border-color:rgba(224,108,108,0.45);" onclick="resetMenuSettings()">Reset Default</button>
-        <button class="btn" onclick="closeModal('settingModal')">Selesai</button>
-      </div>
-    </div>
-  </div>
-
   <script>
     const WA_NUMBER = '628557912311';
-    const STORAGE_KEY = 'oemah_lawas_menu_settings_v1';
 
     // Kontrol stok terpusat (ubah available menjadi false jika habis)
     const OPTIONS_MASTER = {
@@ -331,10 +274,11 @@
       ]
     };
 
+    // Ubah soldOut: true jika menu sedang habis (berlaku untuk semua pelanggan di GitHub)
     const DEFAULT_MENU = [
       // Ramen
-      { id: 'ramen-ori', cat: 'Ramen', name: 'Ramen Ori', price: 20000, img: 'images/ramen ori.webp', variants: ['Original'], isRamen: true, soldOut: true },
-      { id: 'ramen-katsu', cat: 'Ramen', name: 'Ramen Katsu', price: 25000, img: 'images/ramen katsu.webp', variants: ['Chicken Katsu'], isRamen: true, soldOut: true },
+      { id: 'ramen-ori', cat: 'Ramen', name: 'Ramen Ori', price: 22000, img: 'images/ramen ori.webp', variants: ['Original'], isRamen: true, soldOut: true },
+      { id: 'ramen-katsu', cat: 'Ramen', name: 'Ramen Katsu', price: 27000, img: 'images/ramen katsu.webp', variants: ['Chicken Katsu'], isRamen: true, soldOut: true },
 
       // Kopi Susu Series
       { id: 'kopsus-ori', cat: 'Kopi Susu', name: 'Kopi Susu Original', price: 17000, img: 'images/kopsus ori.webp', variants: ['Ice', 'Hot'], soldOut: false },
@@ -395,47 +339,12 @@
     ];
 
     const CATS = ['Semua', 'Ramen', 'Kopi Susu', 'Kopi', 'Milk Based', 'Segar', 'Makanan', 'Cemilan', 'Dessert'];
-    let MENU = structuredClone(DEFAULT_MENU);
+    let MENU = DEFAULT_MENU;
     let activeCat = 'Semua';
     let selectedItem = null;
     let cart = [];
 
     const rp = (n) => 'Rp ' + Number(n).toLocaleString('id-ID');
-
-    function loadSettings() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return;
-        const saved = JSON.parse(raw);
-        if (Array.isArray(saved.menu)) {
-          MENU = DEFAULT_MENU.map(def => {
-            const found = saved.menu.find(s => s.id === def.id);
-            return found ? { ...def, price: Number(found.price) || def.price, img: found.img || def.img, soldOut: Boolean(found.soldOut) } : { ...def };
-          });
-        }
-        if (saved.options?.kuahRamen) {
-          OPTIONS_MASTER.kuahRamen.forEach(o => {
-            const found = saved.options.kuahRamen.find(x => x.label === o.label);
-            if (found) o.available = Boolean(found.available);
-          });
-        }
-        if (saved.options?.saus) {
-          OPTIONS_MASTER.saus.forEach(o => {
-            const found = saved.options.saus.find(x => x.label === o.label);
-            if (found) o.available = Boolean(found.available);
-          });
-        }
-      } catch (_) {}
-    }
-
-    function saveSettings() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          menu: MENU.map(m => ({ id: m.id, price: m.price, img: m.img, soldOut: Boolean(m.soldOut) })),
-          options: OPTIONS_MASTER
-        }));
-      } catch (_) {}
-    }
 
     function renderTabs() {
       document.getElementById('tabs').innerHTML = CATS.map(c =>
@@ -494,79 +403,6 @@
       }).join('');
     }
 
-    function openSettingModal() {
-      renderOptionChips('settingKuah', OPTIONS_MASTER.kuahRamen);
-      renderOptionChips('settingSaus', OPTIONS_MASTER.saus);
-      renderSettingList();
-      document.getElementById('settingModal').classList.remove('hidden');
-    }
-
-    function renderOptionChips(containerId, list) {
-      const el = document.getElementById(containerId);
-      el.innerHTML = list.map((o, i) => `
-        <button type="button" class="chip-toggle ${o.available ? 'on' : ''}" onclick="toggleOption('${containerId}', ${i})">
-          ${o.label}: ${o.available ? 'Aktif' : 'Habis'}
-        </button>
-      `).join('');
-    }
-
-    function toggleOption(containerId, idx) {
-      const list = containerId === 'settingKuah' ? OPTIONS_MASTER.kuahRamen : OPTIONS_MASTER.saus;
-      list[idx].available = !list[idx].available;
-      saveSettings();
-      renderOptionChips(containerId, list);
-    }
-
-    function renderSettingList() {
-      const q = (document.getElementById('settingSearch').value || '').trim().toLowerCase();
-      const filtered = MENU.filter(m => !q || m.name.toLowerCase().includes(q) || m.cat.toLowerCase().includes(q));
-      document.getElementById('settingList').innerHTML = filtered.map(m => `
-        <div class="setting-row">
-          <div><strong>${m.name}</strong><br /><small style="color:var(--muted)">${m.cat}</small></div>
-          <input type="number" min="0" step="500" value="${m.price}" onchange="updateMenuSetting('${m.id}', 'price', this.value)" />
-          <input type="text" value="${m.img}" onchange="updateMenuSetting('${m.id}', 'img', this.value)" />
-          <button type="button" class="btn-secondary" style="${m.soldOut ? 'color:var(--danger);border-color:rgba(224,108,108,0.6);' : 'color:var(--wa);border-color:rgba(37,211,102,0.5);'}" onclick="updateMenuSetting('${m.id}', 'soldOut', ${!m.soldOut})">
-            ${m.soldOut ? 'Sold Out' : 'Tersedia'}
-          </button>
-        </div>
-      `).join('');
-    }
-
-    function updateMenuSetting(id, field, value) {
-      const item = MENU.find(m => m.id === id);
-      if (!item) return;
-      if (field === 'price') item.price = Math.max(0, parseInt(value || '0', 10));
-      if (field === 'img') item.img = String(value || '').trim() || 'images/Logo.jpeg';
-      if (field === 'soldOut') {
-        item.soldOut = Boolean(value);
-        if (item.soldOut) removeMenuFromCart(id);
-      }
-      saveSettings();
-      renderMenu();
-      renderSettingList();
-    }
-
-    function resetMenuSettings() {
-      localStorage.removeItem(STORAGE_KEY);
-      MENU = structuredClone(DEFAULT_MENU);
-      OPTIONS_MASTER.kuahRamen.forEach(o => { o.available = true; });
-      OPTIONS_MASTER.saus.forEach(o => { o.available = true; });
-      renderMenu();
-      openSettingModal();
-    }
-
-    function copyMenuJson() {
-      const payload = JSON.stringify({
-        optionsMaster: OPTIONS_MASTER,
-        menu: MENU.map(({ id, name, price, img, soldOut }) => ({ id, name, price, img, soldOut }))
-      }, null, 2);
-      navigator.clipboard?.writeText(payload).then(() => {
-        alert('JSON pengaturan menu tersalin ke clipboard.');
-      }).catch(() => {
-        prompt('Salin JSON berikut:', payload);
-      });
-    }
-
     function fillMasterSelect(selectId, list, fallbackLabel) {
       const active = list.filter(o => o.available);
       const el = document.getElementById(selectId);
@@ -595,6 +431,7 @@
     }
 
     function addItemToCart() {
+      if (!selectedItem || selectedItem.soldOut) return;
       const qty = Math.max(1, parseInt(document.getElementById('itemQty').value || '1', 10));
       const variant = document.getElementById('itemVariant').value;
       const kuah = selectedItem.isRamen ? document.getElementById('itemKuah').value : '';
@@ -695,8 +532,8 @@
         ...lines,
         '',
         `Subtotal Menu: *${rp(total)}*`,
-        'Lokasi: Tolong Sharelocation:)',
-        `Pembayaran: *${payMethod}*`
+        'Lokasi: *(saya shareloc di bawah chat ini ya)*',
+        `Pembayaran: *${payMethod}* *(konfirmasi bersama admin di WA)*`
       ].join('\n');
 
       window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank');
@@ -708,7 +545,6 @@
       closeModal('cartModal');
     }
 
-    loadSettings();
     renderTabs();
     renderMenu();
   </script>
