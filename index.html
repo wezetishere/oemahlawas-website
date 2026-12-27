@@ -61,9 +61,54 @@
     .hero-overlay p { font-size: 13px; color: #e6d8c7; margin-top: 2px; }
     .info-bar {
       background: #221913; border: 1px solid var(--border); border-radius: 12px;
-      padding: 10px 14px; font-size: 12px; color: var(--muted); margin-bottom: 16px;
+      padding: 10px 14px; font-size: 12px; color: var(--muted); margin-bottom: 14px;
     }
     .info-bar strong { color: var(--gold); }
+    .search-box {
+      position: relative;
+      margin-bottom: 12px;
+    }
+    .search-box input {
+      width: 100%;
+      padding: 11px 38px 11px 14px;
+      border-radius: 12px;
+      background: var(--card-bg);
+      color: var(--cream);
+      border: 1px solid var(--border);
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+    }
+    .search-box input:focus {
+      border-color: var(--gold);
+    }
+    .search-box input::placeholder {
+      color: var(--muted);
+    }
+    .search-clear {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: #2a1f18;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      font-size: 12px;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .search-clear.visible {
+      display: inline-flex;
+    }
+    .search-clear:hover {
+      color: var(--cream);
+      border-color: var(--gold);
+    }
     .tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 14px; }
     .tabs::-webkit-scrollbar { display: none; }
     .tab-btn {
@@ -73,11 +118,21 @@
     }
     .tab-btn.active { background: var(--gold); color: var(--bg-dark); border-color: var(--gold); }
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 32px 18px;
+      background: var(--card-bg);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      color: var(--muted);
+      font-size: 13px;
+    }
     .card {
       background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px;
       overflow: hidden; display: flex; flex-direction: column;
     }
-    .card.soldout { opacity: 0.65; }
+    .card.soldout, .card.upcoming { opacity: 0.72; }
     .card img {
       width: 100%;
       aspect-ratio: 4 / 3;
@@ -95,12 +150,17 @@
       color: var(--danger); border: 1px solid rgba(224, 108, 108, 0.5);
       background: rgba(224, 108, 108, 0.12); padding: 2px 7px; border-radius: 999px; margin-left: 6px;
     }
+    .badge-upcoming {
+      display: inline-block; font-size: 10px; font-weight: 700;
+      color: var(--gold); border: 1px solid rgba(217, 167, 106, 0.55);
+      background: rgba(217, 167, 106, 0.14); padding: 2px 7px; border-radius: 999px; margin-left: 6px;
+    }
     .btn {
       background: #2a1f18; color: var(--cream); border: 1px solid var(--gold);
       padding: 8px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
     .btn:hover:not(:disabled) { background: var(--gold); color: var(--bg-dark); }
-    .btn:disabled { opacity: 0.45; cursor: not-allowed; border-color: #5a483d; color: var(--muted); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; border-color: #5a483d; color: var(--muted); }
     .card-qty-row {
       display: flex; align-items: center; justify-content: space-between; gap: 4px;
       background: #2a1f18; border: 1px solid var(--gold); border-radius: 8px; padding: 4px 6px;
@@ -185,6 +245,17 @@
 
     <div class="info-bar">
       <strong>Info Delivery:</strong> Buka setiap hari 16.30 – 00.00 WIB. Setelah kirim pesanan ke WA <strong>08557912311</strong>, silakan <strong>shareloc</strong> lokasi pengiriman dan lakukan <strong>pembayaran bersama admin di WhatsApp</strong>.
+    </div>
+
+    <div class="search-box">
+      <input
+        id="searchInput"
+        type="search"
+        placeholder="Cari menu (contoh: mont blanc, matah, botol, matcha)..."
+        oninput="setSearch(this.value)"
+        autocomplete="off"
+      />
+      <button id="searchClear" class="search-clear" type="button" onclick="clearSearch()" title="Hapus pencarian">✕</button>
     </div>
 
     <div id="tabs" class="tabs"></div>
@@ -284,16 +355,16 @@
       ]
     };
 
-    // Ubah soldOut: true jika menu sedang habis (berlaku untuk semua pelanggan di GitHub)
+    // Gunakan upcoming: true untuk menu yang belum launching, soldOut: true jika stok sedang habis
     const DEFAULT_MENU = [
       // Signature Series
       { id: 'sig-berry-kiss', cat: 'Signature', name: 'Berry Kiss', sub: 'Strawberry & lychee syrup, double shot espresso, foam', price: 22000, img: 'images/berry kiss.webp', variants: ['Ice'], soldOut: false },
       { id: 'sig-mont-blanc', cat: 'Signature', name: 'Mont Blanc', sub: 'Cold brew dengan soft orange-scented foam', price: 22000, img: 'images/mont blanc.webp', variants: ['Ice'], soldOut: false },
       { id: 'sig-purple-blass', cat: 'Signature', name: 'Purple Blass', sub: 'Grape syrup & vanilla dengan coffee', price: 22000, img: 'images/purple blass.webp', variants: ['Ice'], soldOut: false },
 
-      // Ramen
-      { id: 'ramen-ori', cat: 'Ramen', name: 'Ramen Ori', price: 22000, img: 'images/ramen ori.webp', variants: ['Original'], isRamen: true, soldOut: true },
-      { id: 'ramen-katsu', cat: 'Ramen', name: 'Ramen Katsu', price: 27000, img: 'images/ramen katsu.webp', variants: ['Chicken Katsu'], isRamen: true, soldOut: true },
+      // Ramen (Upcoming / belum launching)
+      { id: 'ramen-ori', cat: 'Ramen', name: 'Ramen Ori', price: 22000, img: 'images/ramen ori.webp', variants: ['Original'], isRamen: true, upcoming: true, soldOut: false },
+      { id: 'ramen-katsu', cat: 'Ramen', name: 'Ramen Katsu', price: 27000, img: 'images/ramen katsu.webp', variants: ['Chicken Katsu'], isRamen: true, upcoming: true, soldOut: false },
 
       // Kopi Susu Series
       { id: 'kopsus-ori', cat: 'Kopi Susu', name: 'Kopi Susu Original', price: 17000, img: 'images/kopsus ori.webp', variants: ['Ice', 'Hot'], soldOut: false },
@@ -356,6 +427,7 @@
     const CATS = ['Semua', 'Signature', 'Ramen', 'Kopi Susu', 'Kopi', 'Milk Based', 'Segar', 'Makanan', 'Cemilan', 'Dessert'];
     let MENU = DEFAULT_MENU;
     let activeCat = 'Semua';
+    let searchQuery = '';
     let selectedItem = null;
     let cart = [];
 
@@ -367,6 +439,29 @@
       ).join('');
     }
     function setCat(c) { activeCat = c; renderTabs(); renderMenu(); }
+
+    function setSearch(val) {
+      searchQuery = String(val || '').trim().toLowerCase();
+      document.getElementById('searchClear').classList.toggle('visible', searchQuery.length > 0);
+      renderMenu();
+    }
+
+    function clearSearch() {
+      const input = document.getElementById('searchInput');
+      input.value = '';
+      setSearch('');
+      input.focus();
+    }
+
+    function resetFilters() {
+      activeCat = 'Semua';
+      const input = document.getElementById('searchInput');
+      input.value = '';
+      searchQuery = '';
+      document.getElementById('searchClear').classList.remove('visible');
+      renderTabs();
+      renderMenu();
+    }
 
     function getMenuQty(menuId) {
       return cart.filter(i => i.menuId === menuId).reduce((s, i) => s + i.qty, 0);
@@ -385,11 +480,38 @@
     }
 
     function renderMenu() {
-      const items = MENU.filter(m => activeCat === 'Semua' || m.cat === activeCat);
-      document.getElementById('menuGrid').innerHTML = items.map(m => {
+      const items = MENU.filter(m => {
+        const matchCat = activeCat === 'Semua' || m.cat === activeCat;
+        if (!matchCat) return false;
+        if (!searchQuery) return true;
+        const haystack = [
+          m.name,
+          m.cat,
+          m.sub || '',
+          (m.variants || []).join(' '),
+          m.upcoming ? 'upcoming' : '',
+          m.soldOut ? 'sold out habis' : ''
+        ].join(' ').toLowerCase();
+        return haystack.includes(searchQuery);
+      });
+
+      const grid = document.getElementById('menuGrid');
+      if (!items.length) {
+        grid.innerHTML = `
+          <div class="empty-state">
+            Menu tidak ditemukan untuk pencarian tersebut.<br />
+            <button class="btn" style="margin-top:10px;" onclick="resetFilters()">Tampilkan Semua Menu</button>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = items.map(m => {
         const qty = getMenuQty(m.id);
         let actionHtml;
-        if (m.soldOut) {
+        if (m.upcoming) {
+          actionHtml = `<button class="btn" disabled>Upcoming</button>`;
+        } else if (m.soldOut) {
           actionHtml = `<button class="btn" disabled>Sold Out</button>`;
         } else if (qty > 0) {
           actionHtml = `<div class="card-qty-row">
@@ -402,16 +524,20 @@
           actionHtml = `<button class="btn" onclick="openItemModal('${m.id}')">+ Tambah</button>`;
         }
 
+        const badgeHtml = m.upcoming
+          ? '<span class="badge-upcoming">Upcoming</span>'
+          : (m.soldOut ? '<span class="badge-soldout">Sold Out</span>' : '');
+        const cardStateClass = m.upcoming ? 'upcoming' : (m.soldOut ? 'soldout' : '');
         const subText = m.sub
           ? m.sub
           : (m.isRamen ? 'Kuah: Creamy / Shoyu / Spicy' : (m.useSaus ? 'Saus / Sambal' : m.cat));
 
         return `
-          <div class="card ${m.soldOut ? 'soldout' : ''}">
+          <div class="card ${cardStateClass}">
             <img src="${m.img}" onerror="this.onerror=null;this.src='images/Logo.jpeg';" alt="${m.name}" />
             <div class="card-body">
               <div>
-                <div class="item-name">${m.name}${m.soldOut ? '<span class="badge-soldout">Sold Out</span>' : ''}</div>
+                <div class="item-name">${m.name}${badgeHtml}</div>
                 <div class="item-sub">${subText}</div>
                 <div class="item-price">${rp(m.price)}</div>
               </div>
@@ -432,7 +558,7 @@
 
     function openItemModal(id) {
       selectedItem = MENU.find(m => m.id === id);
-      if (!selectedItem || selectedItem.soldOut) return;
+      if (!selectedItem || selectedItem.soldOut || selectedItem.upcoming) return;
       document.getElementById('itemModalTitle').textContent = `${selectedItem.name} (${rp(selectedItem.price)})`;
       document.getElementById('itemVariant').innerHTML = selectedItem.variants.map(v => `<option value="${v}">${v}</option>`).join('');
 
@@ -450,7 +576,7 @@
     }
 
     function addItemToCart() {
-      if (!selectedItem || selectedItem.soldOut) return;
+      if (!selectedItem || selectedItem.soldOut || selectedItem.upcoming) return;
       const qty = Math.max(1, parseInt(document.getElementById('itemQty').value || '1', 10));
       const variant = document.getElementById('itemVariant').value;
       const kuah = selectedItem.isRamen ? document.getElementById('itemKuah').value : '';
